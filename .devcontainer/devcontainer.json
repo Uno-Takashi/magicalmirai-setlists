@@ -11,7 +11,7 @@
       "upgradePackages": true
     },
     // Node.js は Feature として導入する (pnpm は corepack 経由で有効化)
-    "ghcr.io/devcontainers/features/node:1": {
+    "ghcr.io/devcontainers/features/node:2": {
       "version": "lts",
       "installYarnUsingApt": false
     },
