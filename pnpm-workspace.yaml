@@ -1,0 +1,9 @@
+# pnpm の設定（pnpm 11 から package.json の "pnpm" と .npmrc の設定は読まれない）。
+
+# 依存のビルドスクリプト（install スクリプト）を実行してよいか。pnpm 11 からは、
+# ここに無い依存がスクリプトを持つと install が落ちる（strictDepBuilds の既定が true）。
+# esbuild の postinstall は自分のプラットフォーム用のバイナリを確かめるだけで、
+# optionalDependencies の @esbuild/<platform> から入るので走らせなくても動く
+# （pnpm 10 のときも走らせていなかった）。許可に変えるときは理由を確かめてから。
+allowBuilds:
+  esbuild: false

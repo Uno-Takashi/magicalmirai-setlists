@@ -77,7 +77,7 @@ sitemap の全ページを Chromium で開く）を呼ぶ。
 
 - 公開から 24 時間経っていない版 · プレリリース版を入れる
 - 脆弱性アラートを dismiss する。Dependabot の PR を閉じる
-- 依存の install スクリプトを許す（`pnpm approve-builds` · `onlyBuiltDependencies` に足す）
+- 依存の install スクリプトを許す（`pnpm approve-builds` · `pnpm-workspace.yaml` の `allowBuilds` を `true` にする）
 - `dependabot-auto-merge.yml` の条件を緩める
 - version を手で書き換える。タグ · リリースを手で作る。main へ直接 push する
 

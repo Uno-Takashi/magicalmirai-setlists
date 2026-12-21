@@ -45,12 +45,12 @@ Actions の major タグは、PR を経ずに中身が変わる。CI が理由�
 - **系統を上げるのは、1 回の保守で 1 対象まで。** 落ちたときに原因を切り分けられなくなる。
 - ブランチは `chore/<対象>-<版>`、ワークフローだけなら commit は `ci(deps):`。
 
-| 対象           | 系統を上げてよい条件                                                                                                                                                                                         | ゲート                     |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------- |
-| `@types/node`  | 同じ major の Node が LTS に入っている（`pins.sh latest` の LTS の日付が過去）                                                                                                                               | `static`                   |
-| pnpm           | 公開から 24 時間経っている。major はリリースノートの破壊的変更を読む。上げた後 `pnpm install --frozen-lockfile` が通り、`depdiff.sh lock origin/main` に差が出ない（出たら解決が変わっている。差を調査する） | 全区分                     |
-| GitHub Actions | [investigation.md](investigation.md) §5。使っている入力が新しい `action.yml` に残っている                                                                                                                    | `repo` と PR の CI         |
-| Dev Container  | コンテナを作り直して `post-create.sh` が最後まで通る                                                                                                                                                         | 作り直したコンテナで全区分 |
+| 対象           | 系統を上げてよい条件                                                                                                                                                                                                                                   | ゲート                     |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------- |
+| `@types/node`  | 同じ major の Node が LTS に入っている（`pins.sh latest` の LTS の日付が過去）                                                                                                                                                                         | `static`                   |
+| pnpm           | 公開から 24 時間経っている。major はリリースノートの破壊的変更を読む。上げた後 `pnpm install --frozen-lockfile` が通り、`depdiff.sh lock origin/main` に pnpm 自身（`pnpm` · `@pnpm/exe.*`）以外の差が出ない（出たら解決が変わっている。差を調査する） | 全区分                     |
+| GitHub Actions | [investigation.md](investigation.md) §5。使っている入力が新しい `action.yml` に残っている                                                                                                                                                              | `repo` と PR の CI         |
+| Dev Container  | コンテナを作り直して `post-create.sh` が最後まで通る                                                                                                                                                                                                   | 作り直したコンテナで全区分 |
 
 pnpm を上げる:
 
@@ -59,6 +59,9 @@ pnpm を上げる:
 pnpm -v      # packageManager の版へ pnpm が自分で切り替える
 pnpm install --frozen-lockfile
 ```
+
+pnpm 11 からは `pnpm-lock.yaml` の先頭に pnpm 自身の版を書いた文書（`packageManagerDependencies`）が
+付く。`packageManager` を書き換えると install がそこを書き直すので、`pnpm-lock.yaml` も一緒にコミットする。
 
 Dev Container を上げる（ホストで。作り直すとコンテナの中の作業は消える）:
 
