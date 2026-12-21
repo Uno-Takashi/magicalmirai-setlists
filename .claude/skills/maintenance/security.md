@@ -50,7 +50,7 @@ pnpm audit --prod          # dependencies から辿れるものだけ
 | Dependabot の PR が開いている                | アラートの依存名で PR を探す                                                   | SKILL.md §2 で取り込む（ここでは何もしない） |
 | 修正版があり、いまの指定範囲に収まる         | 親の指定レンジが修正版を含む。ロックファイルが古いだけ                         | §4 の A                                      |
 | 修正版があるが、親の依存が古い版を指している | `pnpm why <pkg>` で、親のレンジが修正版を含まない                              | §4 の B → C                                  |
-| 修正版があるが、自分で上限を掛けている       | `package.json` の固定（`~` · 完全一致）や `pnpm.overrides`                     | §4 の D                                      |
+| 修正版があるが、自分で上限を掛けている       | `package.json` の固定（`~` · 完全一致）や `pnpm-workspace.yaml` の `overrides` | §4 の D                                      |
 | 修正版が公開から 24 時間経っていない         | `depdiff.sh npm` の公開日時                                                    | 待つ。次回に回す                             |
 | 修正版がプレリリースしか無い                 | 修正版の版名に `rc` · `beta` · `alpha` · `canary` が付く                       | 取り込まない。§5                             |
 | 修正版が無い                                 | アドバイザリに patched version が無い                                          | §5                                           |
@@ -102,14 +102,12 @@ pnpm update <pkg> --depth Infinity --lockfile-only && pnpm install --frozen-lock
 
 ### C. 上書きで修正版を強制する（推移的依存）
 
-`package.json` の `pnpm.overrides` に足す（まだ無ければ作る）。
+`pnpm-workspace.yaml` の `overrides` に足す（まだ無ければ作る）。pnpm 11 からは
+`package.json` の `pnpm` フィールドを読まないので、そこに書いても効かない。
 
-```json
-"pnpm": {
-  "overrides": {
-    "<pkg>@<脆弱なレンジ>": "^<修正版>"
-  }
-}
+```yaml
+overrides:
+  '<pkg>@<脆弱なレンジ>': '^<修正版>'
 ```
 
 - 左辺は**脆弱なレンジだけ**に絞る。major の違う系統を巻き込まない
@@ -140,7 +138,7 @@ pnpm why <pkg>                                                     # 脆弱な�
 
 ### ついでに確かめる
 
-`pnpm.overrides` の既存の行のうち、親の更新でもう要らなくなったものは外す
+`pnpm-workspace.yaml` の `overrides` の既存の行のうち、親の更新でもう要らなくなったものは外す
 （行を消して `pnpm install` し、`pnpm why <pkg>` で脆弱な版が戻らないことを確かめる）。
 外すのは別の PR にする。
 
